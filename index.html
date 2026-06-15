@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tina MAP Lessons 9–12 Advanced Practice</title>
+<style>
+  :root {
+    --blue:#2563eb; --indigo:#4f46e5; --green:#16a34a; --red:#dc2626; --amber:#d97706;
+    --slate:#0f172a; --muted:#64748b; --light:#f8fafc; --border:#e2e8f0;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#f1f5f9; color:var(--slate); }
+  header { background:white; border-bottom:1px solid var(--border); padding:14px 24px; display:flex; gap:12px; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:20; }
+  .brand { font-weight:800; letter-spacing:.2px; color:var(--blue); font-size:20px; }
+  .nav { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .nav button, .primary, .ghost { border:1px solid var(--border); background:white; padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer; color:#334155; }
+  .nav button.active { background:var(--indigo); color:white; border-color:var(--indigo); }
+  .primary { background:var(--blue); color:white; border-color:var(--blue); }
+  .ghost:hover, .nav button:hover { border-color:#93c5fd; }
+  .layout { display:grid; grid-template-columns: 1fr 1fr; gap:24px; padding:22px; max-width:1400px; margin:0 auto; }
+  .card { background:white; border:1px solid var(--border); border-radius:24px; box-shadow:0 10px 24px rgba(15,23,42,.08); }
+  .passage { padding:28px 32px; min-height:calc(100vh - 120px); }
+  .passage h1 { color:var(--blue); font-size:24px; line-height:1.25; margin:0 0 14px; text-transform:uppercase; }
+  .passage .meta { color:var(--muted); font-size:13px; font-weight:700; margin-bottom:14px; }
+  .passageText { border-top:1px solid var(--border); padding-top:20px; font-size:21px; line-height:1.55; white-space:pre-line; }
+  mark { background:#fef08a; padding:0 3px; border-radius:4px; }
+  .questionPane { padding:28px 32px; position:relative; }
+  .progressBar { height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin:14px 0 18px; }
+  .progressFill { height:100%; background:linear-gradient(90deg, var(--blue), var(--indigo)); width:0%; transition:.3s; }
+  .qTop { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--muted); font-weight:800; margin-bottom:8px; }
+  .question { font-size:25px; line-height:1.28; font-weight:800; margin:0 0 22px; }
+  .option { width:100%; display:grid; grid-template-columns:42px 1fr; gap:10px; text-align:left; align-items:start; border:2px solid #dbe3ee; background:#fff; padding:16px 18px; border-radius:16px; margin:12px 0; cursor:pointer; font-size:18px; line-height:1.35; }
+  .option:hover { border-color:#93c5fd; background:#eff6ff; }
+  .option .letter { font-weight:900; color:#94a3b8; }
+  .option.correct { border-color:#22c55e; background:#f0fdf4; }
+  .option.wrong { border-color:#ef4444; background:#fef2f2; }
+  .option.disabled { cursor:not-allowed; opacity:.95; }
+  .feedback { margin-top:18px; padding:18px; border-radius:16px; border:1px solid var(--border); display:none; }
+  .feedback.correct { display:block; background:#f0fdf4; border-color:#bbf7d0; }
+  .feedback.wrong { display:block; background:#fef2f2; border-color:#fecaca; }
+  .feedback h3 { margin:0 0 8px; }
+  .explainGrid { display:grid; gap:8px; font-size:16px; line-height:1.45; }
+  .label { font-weight:900; color:#334155; }
+  .controls { display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap; margin-top:20px; }
+  .scorePill { background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; padding:8px 12px; border-radius:999px; font-weight:900; }
+  .home { max-width:1100px; margin:28px auto; padding:0 22px; }
+  .home .card { padding:30px; }
+  .home h1 { color:var(--blue); margin-top:0; }
+  .rootList { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-top:18px; }
+  .rootItem { background:#f8fafc; border:1px solid var(--border); border-radius:14px; padding:14px; font-weight:650; }
+  .results { display:none; max-width:1100px; margin:24px auto; padding:0 22px; }
+  .results .card { padding:28px; }
+  table { width:100%; border-collapse:collapse; margin-top:14px; }
+  th, td { border-bottom:1px solid var(--border); padding:10px; text-align:left; vertical-align:top; }
+  th { color:#475569; background:#f8fafc; }
+  .small { color:var(--muted); font-size:14px; }
+  .hidden { display:none !important; }
+  @media (max-width: 900px) { .layout { grid-template-columns:1fr; } .passageText { font-size:18px; } .question { font-size:22px; } .rootList { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Tina MAP Lessons 9–12 Advanced Practice</div>
+  <div class="nav">
+    <button id="homeBtn" class="active" onclick="showHome()">🏠 Home</button>
+    <button id="setABtn" onclick="startSet('setA')">SET A</button>
+    <button id="setBBtn" onclick="startSet('setB')">SET B</button>
+    <button onclick="showResults()">📊 Results</button>
+  </div>
+</header>
+
+<section id="home" class="home">
+  <div class="card">
+    <h1>MAP-Style Word Roots + Reading Application</h1>
+    <p><strong>Student:</strong> Tina &nbsp; | &nbsp; <strong>Focus:</strong> Lessons 9–12 roots + high-RIT informational reading</p>
+    <p>This practice simulates a MAP-style split-screen interface. Choose an answer to receive immediate feedback, root analysis, trap analysis, and skill labeling.</p>
+    <div class="rootList">
+      <div class="rootItem">Lesson 9: <strong>juven</strong> = young; <strong>vene/vent</strong> = come; <strong>circum-</strong> = around; <strong>inter-</strong> = between</div>
+      <div class="rootItem">Lesson 10: <strong>cogn</strong> = know; <strong>termin</strong> = end / limit</div>
+      <div class="rootItem">Lesson 11: <strong>scrib/script</strong> = write / written; <strong>pre-</strong> = before; <strong>post-</strong> = after</div>
+      <div class="rootItem">Lesson 12: <strong>capt/cept</strong> = take / hold; <strong>tact</strong> = touch</div>
+    </div>
+    <div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
+      <button class="primary" onclick="startSet('setA')">Start SET A — RIT 242–248</button>
+      <button class="primary" onclick="startSet('setB')">Start SET B — RIT 250–255</button>
+    </div>
+    <p class="small" style="margin-top:18px;">Recommended: SET A 25 minutes, SET B 30 minutes. For every wrong answer, write: “The root suggests ___; the context shows ___; the trap is wrong because ___.”</p>
+  </div>
+</section>
+
+<section id="practice" class="layout hidden">
+  <article class="card passage">
+    <div class="meta" id="setSubtitle"></div>
+    <h1 id="passageTitle"></h1>
+    <div class="passageText" id="passageText"></div>
+  </article>
+  <aside class="card questionPane">
+    <div class="qTop"><span id="qCounter"></span><span class="scorePill" id="scorePill">Score: 0/0</span></div>
+    <div class="progressBar"><div class="progressFill" id="progressFill"></div></div>
+    <h2 class="question" id="questionText"></h2>
+    <div id="options"></div>
+    <div id="feedback" class="feedback"></div>
+    <div class="controls">
+      <button class="ghost" onclick="prevQuestion()">← Previous</button>
+      <button class="ghost" onclick="resetCurrentSet()">Reset Set</button>
+      <button class="primary" onclick="nextQuestion()">Next →</button>
+    </div>
+  </aside>
+</section>
+
+<section id="results" class="results">
+  <div class="card">
+    <h1>Results</h1>
+    <div id="resultSummary"></div>
+    <table id="resultTable"></table>
+    <div style="margin-top:18px;"><button class="primary" onclick="window.print()">Print / Save as PDF</button></div>
+  </div>
+</section>
+
+<script>
+const DATA = [{"id": "setA", "title": "SET A — Advanced Root Reading Application", "subtitle": "Target Difficulty: RIT 242–248 | Time: 25 minutes | 15 questions", "rootFocus": ["Lesson 9: circum- = around; inter- = between; juven = young; vene/vent = come", "Lesson 10: cogn = know; termin = end/limit", "Lesson 11: scrib/script = write/written; pre-/post-/circum-", "Lesson 12: capt/cept = take/hold; tact = touch"], "passages": [{"id": "A1", "title": "Passage 1: When Adults Intervene", "text": "At Lincoln Middle School, students were encouraged to solve small disagreements without adult help. Teachers believed that students developed better judgment when they practiced listening, explaining, and compromising. However, the school also recognized that some conflicts could become harmful if no adult stepped in.\n\nOne lunchroom argument began as a disagreement about a group project but soon became personal. Several students gathered around, and the argument grew louder. A teacher decided to <mark>intervene</mark> before the conflict spread. Later, the principal explained that the teacher’s <mark>intervention</mark> was not meant to take control away from students. Instead, it created a pause so that the students could return to a calmer discussion.\n\nThe incident helped the school revise its policy. Students would still be encouraged to solve ordinary disagreements, but adults would step in when a conflict began to threaten safety or learning."}, {"id": "A2", "title": "Passage 2: Circumventing the Rules", "text": "A city created a rule requiring companies to report how much water they used each month. The rule was designed to help officials protect the river during dry years. Most companies followed the rule directly, but a few found a way to <mark>circumvent</mark> it. Instead of reporting water use from each factory separately, they combined several factories under one vague category, making it difficult for officials to identify which sites were using the most water.\n\nEnvironmental groups argued that this <mark>circumvention</mark> weakened the purpose of the law. The companies replied that they had technically submitted reports. City officials eventually revised the rule so that each factory had to report its water use separately."}, {"id": "A3", "title": "Passage 3: Recognition and Cognition", "text": "For years, researchers studied memory by asking people whether they could <mark>recognize</mark> objects they had seen before. If a participant had viewed a picture of a chair earlier and later identified it among several similar pictures, researchers counted that as successful <mark>recognition</mark>.\n\nMore recent studies, however, suggest that recognition is only one part of <mark>cognition</mark>. A person might recognize a picture without understanding why it matters, how it connects to other information, or what conclusion can be drawn from it. For example, a student may recognize a historical date but fail to explain its significance. Because of this, psychologists now often examine memory, reasoning, attention, and problem-solving together.\n\nThe shift does not make recognition unimportant. Rather, it places recognition within a broader view of thinking."}, {"id": "A4", "title": "Passage 4: Prescriptions and Descriptions", "text": "In medicine, a <mark>description</mark> of symptoms is not the same as a <mark>prescription</mark> for treatment. A patient may describe a sore throat, fever, or headache, but the doctor must interpret those details before deciding what action to recommend. The description provides evidence; the prescription gives instructions.\n\nThis difference became important in a study of online health advice. Many websites accurately described common illnesses, but some moved too quickly from description to prescription. They listed symptoms and then recommended treatments without enough information about the patient’s age, medical history, or other conditions. Health experts warned that this could mislead readers.\n\nThe study did not argue that online descriptions are useless. Instead, it showed that information becomes risky when readers mistake a general description for a personal prescription."}], "questions": [{"passage": "A1", "q": "What does intervene most nearly mean in paragraph 2?", "options": ["to come between people or events in order to affect what happens", "to go around a rule without directly breaking it", "to bring back youthful energy or appearance", "to gather people for a formal meeting"], "answer": 0, "explanation": "inter- means between, and vene/vent means come. In context, the teacher comes between students in a conflict to affect what happens.", "skill": "Vocabulary in Context + Word-Part Reasoning", "trap": "Option B is circumvent, not intervene."}, {"passage": "A1", "q": "Which word-part clue best supports the meaning of intervention?", "options": ["inter-, meaning between or among", "circum-, meaning around", "juven, meaning young", "post-, meaning after"], "answer": 0, "explanation": "Intervention involves stepping between sides in a conflict, so inter- is the useful clue.", "skill": "Prefix Logic", "trap": "circum- would suggest going around, which fits circumvent, not intervention."}, {"passage": "A1", "q": "Why does the author include the principal’s explanation?", "options": ["to clarify that adult help was meant to guide the conflict, not replace student responsibility", "to prove that students should never solve disagreements by themselves", "to show that teachers were angry with students for arguing", "to suggest that the school’s original policy had no value"], "answer": 0, "explanation": "The principal explains that the intervention created a pause so students could return to a calmer discussion. That means adult help guided the conflict without removing student responsibility.", "skill": "Author’s Purpose / Evidence Function", "trap": "Option B is too extreme because the school still encourages students to solve ordinary disagreements."}, {"passage": "A1", "q": "Which option is the strongest high-level trap for the previous question?", "options": ["to clarify that adult help was meant to guide the conflict, not replace student responsibility", "to prove that students should never solve disagreements by themselves", "to show that teachers were angry with students for arguing", "to suggest that the school’s original policy had no value"], "answer": 1, "explanation": "This option is attractive because an adult did step in, but it exaggerates the passage. The school still encourages students to solve ordinary disagreements.", "skill": "Trap Analysis", "trap": "Extreme language / opposite of the final view."}, {"passage": "A2", "q": "What does circumvent most nearly mean in paragraph 1?", "options": ["to go around a rule or restriction", "to come between two groups as a helper", "to end a process completely", "to write a detailed description"], "answer": 0, "explanation": "circum- means around, and vent means come/go. To circumvent a rule is to go around or bypass it.", "skill": "Vocabulary in Context + Root Logic", "trap": "Option B is intervene."}, {"passage": "A2", "q": "Why does the author describe how companies grouped several factories together?", "options": ["to show the method companies used to avoid the rule’s real purpose", "to prove that the companies saved the river from damage", "to explain why factories always use the same amount of water", "to show that city officials had no authority to regulate water"], "answer": 0, "explanation": "The grouping hid which sites used the most water, so the detail shows how companies avoided the real purpose of the rule while technically submitting reports.", "skill": "Evidence Function", "trap": "Option B reverses the purpose; the companies weakened river protection."}, {"passage": "A2", "q": "Which statement best explains the difference between following the rule technically and following the purpose of the rule?", "options": ["The companies submitted reports, but the reports hid the information the rule was supposed to reveal.", "The companies refused to submit any reports, so officials had no information at all.", "The companies reported every factory separately, which made the rule unnecessary.", "The companies used less water than expected, so the rule no longer mattered."], "answer": 0, "explanation": "The companies did file reports, but the reports were too vague to reveal individual factory water use. That is technical compliance without fulfilling the rule’s purpose.", "skill": "Inference / Purpose vs Technical Detail", "trap": "Option B is false because the companies did submit reports."}, {"passage": "A2", "q": "What is the main function of the environmental groups’ criticism?", "options": ["It points out that a legal form of reporting can still weaken the law’s goal.", "It proves that all companies intentionally damage rivers.", "It explains why water reports are impossible to write accurately.", "It shows that dry years are caused by factory reporting systems."], "answer": 0, "explanation": "The criticism focuses on the purpose of the law, not merely whether companies submitted forms.", "skill": "Evidence Function / Author’s Purpose", "trap": "Option B is too extreme and unsupported."}, {"passage": "A3", "q": "What does recognize most nearly mean in paragraph 1?", "options": ["to identify something seen or known before", "to bring something to an end", "to write something after the main text", "to take something by force"], "answer": 0, "explanation": "re- means again and cogn means know. Recognize means to know or identify again.", "skill": "Vocabulary in Context + Morphology", "trap": "Option B connects to termin, not cogn."}, {"passage": "A3", "q": "What does cognition mean in paragraph 2?", "options": ["the process of knowing, thinking, and reasoning", "the act of ending or limiting something", "the act of writing around a boundary", "the state of being physically untouched"], "answer": 0, "explanation": "cogn means know. Cognition refers to mental processes such as knowing, thinking, reasoning, attention, and problem-solving.", "skill": "Academic Vocabulary", "trap": "Option B is termination."}, {"passage": "A3", "q": "How does the newer view change the older view of recognition?", "options": ["It treats recognition as one part of a larger thinking process.", "It proves that recognition is useless in memory research.", "It shows that people can never recognize objects accurately.", "It argues that memory and reasoning are exactly the same thing."], "answer": 0, "explanation": "The passage says recognition is only one part of cognition. It remains useful but is placed within a broader thinking process.", "skill": "Old View → New View", "trap": "Option B is extreme because the passage says recognition is still important."}, {"passage": "A3", "q": "Which choice best captures the author’s careful wording in the final paragraph?", "options": ["Recognition still matters, but it should be understood as part of broader cognition.", "Recognition has been completely replaced by problem-solving.", "Psychologists no longer study memory because cognition is too broad.", "Recognizing information always means understanding its significance."], "answer": 0, "explanation": "This answer preserves the balanced wording: recognition is not unimportant, but it belongs inside a broader model of cognition.", "skill": "Moderate Wording / Summary", "trap": "Option B uses extreme language: completely replaced."}, {"passage": "A4", "q": "What is the main difference between description and prescription in the passage?", "options": ["A description explains symptoms, while a prescription gives treatment instructions.", "A description is always written by a doctor, while a prescription is written by a patient.", "A description ends a medical process, while a prescription begins memory research.", "A description is spoken, while a prescription must be carved into an object."], "answer": 0, "explanation": "The passage directly states that description provides evidence while prescription gives instructions.", "skill": "Academic Vocabulary Contrast", "trap": "Option D plays on inscription but is irrelevant."}, {"passage": "A4", "q": "Why does the author include the study of online health advice?", "options": ["to show how confusing description with prescription can create risk", "to prove that all online health information is false", "to explain why doctors should stop asking patients about symptoms", "to show that symptoms are less important than medicine names"], "answer": 0, "explanation": "The study shows that websites may describe symptoms accurately but become risky when they recommend treatment without enough personal medical information.", "skill": "Author’s Purpose / Evidence Function", "trap": "Option B is too extreme; the passage criticizes some advice, not all online health information."}, {"passage": "A4", "q": "Which option is the strongest trap for the previous question?", "options": ["to show how confusing description with prescription can create risk", "to prove that all online health information is false", "to explain why doctors should stop asking patients about symptoms", "to show that symptoms are less important than medicine names"], "answer": 1, "explanation": "This trap is attractive because the passage criticizes some online health advice, but it exaggerates that into all online information being false.", "skill": "Trap Analysis", "trap": "Extreme language."}]}, {"id": "setB", "title": "SET B — High-RIT MAP Reading + Morphology Challenge", "subtitle": "Target Difficulty: RIT 250–255 | Time: 30 minutes | 15 questions", "rootFocus": ["intervene/intervention, juvenile, cognizant/cognitive, terminal/terminate, intercepted/intact, capture/cept/tact"], "passages": [{"id": "B1", "title": "Passage 1: The Limits of Intervention", "text": "When governments try to protect endangered species, they often face a difficult question: should they <mark>intervene</mark> directly, or should they allow ecosystems to recover with minimal human interference? Direct <mark>intervention</mark> can be useful. For example, wildlife officers may move animals away from polluted areas, treat disease, or prevent invasive predators from spreading.\n\nYet some ecologists warn that intervention can also create dependence. If humans repeatedly feed animals, move them, or remove every immediate threat, the species may survive in the short term while becoming less able to adapt independently. In one coastal bird project, workers protected nests from predators for several years. The bird population increased, but when the protection ended, survival rates quickly dropped. The birds had not developed stronger nesting behavior; they had simply benefited from constant human help.\n\nThe lesson is not that intervention should be avoided. Rather, conservationists must distinguish between intervention that restores a species’ own capacity to survive and intervention that merely substitutes human control for natural resilience."}, {"id": "B2", "title": "Passage 2: Juvenile Justice and Cognitive Development", "text": "For much of the twentieth century, legal systems often treated serious crimes committed by teenagers almost the same as crimes committed by adults. The reasoning seemed straightforward: if a young person caused serious harm, the punishment should match the harm. More recent research on <mark>juvenile</mark> development has complicated this view.\n\nNeuroscientists have found that adolescent brains are still developing in areas related to impulse control, risk evaluation, and long-term planning. These findings do not mean that young offenders lack responsibility. Rather, they suggest that punishment systems should be <mark>cognizant</mark> of developmental differences between teenagers and adults.\n\nSome reformers argue that juvenile justice should combine accountability with rehabilitation. In their view, the purpose of the system should not be only to punish past behavior, but also to reduce the chance of future harm by helping young people develop better judgment."}, {"id": "B3", "title": "Passage 3: Terminal Illness and Experimental Treatment", "text": "In medical research, the word <mark>terminal</mark> does not simply mean “serious.” It refers to a condition expected to lead to the end of life. Because of this, patients with terminal illnesses sometimes seek experimental treatments that have not yet been fully tested.\n\nA hospital ethics committee reviewed one such treatment. Early results suggested that the drug might slow the disease in a small number of patients, but the evidence was limited. Some families argued that refusing access would remove hope. Several doctors responded that hope mattered, but patients also needed to be <mark>cognizant</mark> of the risks: painful side effects, uncertain benefits, and the possibility that treatment could reduce quality of life.\n\nThe committee did not <mark>terminate</mark> the research program. Instead, it required clearer consent forms and independent counseling before patients could enroll. The goal was not to block access, but to make sure that patients understood the limits of the evidence."}, {"id": "B4", "title": "Passage 4: Intercepted Messages and Historical Evidence", "text": "During a war, a series of <mark>intercepted</mark> messages helped historians understand why one army changed its route. Earlier accounts claimed that the general had acted impulsively after hearing a rumor. The intercepted letters, however, suggested a more deliberate decision. They showed that enemy movements had been reported days earlier and that the general had adjusted the route to avoid being trapped.\n\nThe letters remained <mark>intact</mark>, but they were difficult to interpret. Several words had outdated meanings, and some place names no longer existed. Historians had to compare the letters with maps, weather records, and soldiers’ diaries before drawing conclusions.\n\nThe new evidence did not make the general seem flawless. His decision still exposed the army to shortages. However, it challenged the old description of him as merely reckless. The route change now appeared risky but strategically reasoned."}], "questions": [{"passage": "B1", "q": "What does intervention most nearly mean in paragraph 1?", "options": ["direct involvement meant to affect a situation", "an attempt to go around environmental rules", "a gathering of scientists with shared interests", "the complete end of a biological process"], "answer": 0, "explanation": "Intervention means stepping into or becoming directly involved in a situation to affect what happens.", "skill": "Vocabulary in Context", "trap": "Option B is circumvention, not intervention."}, {"passage": "B1", "q": "What is the main purpose of the coastal bird example?", "options": ["to show that direct help can raise numbers without solving the deeper survival problem", "to prove that humans should never protect nests from predators", "to explain why coastal birds are more intelligent than other species", "to show that invasive predators are always harmless"], "answer": 0, "explanation": "The example shows that bird numbers increased under protection, but survival dropped when protection ended. The deeper survival behavior had not improved.", "skill": "Evidence Function", "trap": "Option B is too extreme because the author says intervention can be useful."}, {"passage": "B1", "q": "Which statement best captures the author’s final position?", "options": ["Intervention can be useful, but it should build long-term resilience rather than permanent dependence.", "Intervention is always harmful because animals should never receive human help.", "Endangered species recover only when humans control every threat.", "Conservation should focus on increasing short-term numbers, not survival behavior."], "answer": 0, "explanation": "The final paragraph gives a balanced view: intervention should restore capacity to survive, not replace natural resilience with constant human control.", "skill": "Author’s Final Position", "trap": "Options B and C are both extreme and one-sided."}, {"passage": "B1", "q": "Which option is the strongest high-RIT trap for the previous question?", "options": ["Intervention can be useful, but it should build long-term resilience rather than permanent dependence.", "Intervention is always harmful because animals should never receive human help.", "Endangered species recover only when humans control every threat.", "Conservation should focus on increasing short-term numbers, not survival behavior."], "answer": 1, "explanation": "This option is attractive because the passage warns about harmful intervention, but it exaggerates that warning into always harmful.", "skill": "Trap Analysis", "trap": "Extreme language."}, {"passage": "B2", "q": "What does juvenile most nearly mean in paragraph 1?", "options": ["young or not fully mature", "written after the main text", "able to receive information", "ending in death"], "answer": 0, "explanation": "juven means young. Juvenile development refers to development in young people, especially teenagers in this passage.", "skill": "Root Meaning in Context", "trap": "Option D is terminal."}, {"passage": "B2", "q": "What does cognizant most nearly mean in paragraph 2?", "options": ["aware or informed", "physically untouched", "going around a restriction", "related to a formal meeting"], "answer": 0, "explanation": "cogn means know. Cognizant means aware of or informed about something.", "skill": "Academic Vocabulary", "trap": "Option C is circumvent."}, {"passage": "B2", "q": "How does the neuroscience evidence affect the older legal view?", "options": ["It complicates the idea that teenagers and adults should always be treated the same.", "It proves that teenagers should never face consequences for serious crimes.", "It shows that all adult punishments are ineffective.", "It argues that brain research cannot help legal systems."], "answer": 0, "explanation": "The brain research suggests legal systems should consider developmental differences. It does not erase responsibility.", "skill": "Old View → New Evidence", "trap": "Option B is too extreme and contradicts the passage."}, {"passage": "B2", "q": "Which phrase best shows the author’s careful, non-extreme position?", "options": ["do not mean that young offenders lack responsibility", "for much of the twentieth century", "the punishment should match the harm", "serious crimes committed by teenagers"], "answer": 0, "explanation": "This phrase prevents overgeneralization. The author is not saying young offenders have no responsibility; the author is saying developmental differences matter.", "skill": "Moderate Wording / Qualification", "trap": "Other options are details, not evidence of the author’s careful position."}, {"passage": "B3", "q": "What does terminal mean in paragraph 1?", "options": ["expected to lead to the end of life", "able to recognize something seen before", "written around a boundary", "taken back after being lost"], "answer": 0, "explanation": "termin means end or limit. A terminal illness is one expected to lead to death.", "skill": "Vocabulary in Context", "trap": "Option B relates to cogn/recognize."}, {"passage": "B3", "q": "What does terminate mean in paragraph 3?", "options": ["to bring to an end", "to become aware of", "to come between two people", "to make youthful again"], "answer": 0, "explanation": "termin means end and -ate means to act or make. To terminate a program is to end it.", "skill": "Word Family / Root Transfer", "trap": "Option C is intervene."}, {"passage": "B3", "q": "Why does the author include the doctors’ response to the families?", "options": ["to show that medical decisions can involve both hope and informed awareness of risk", "to prove that doctors do not care about patients’ emotions", "to argue that experimental treatments always work", "to show that consent forms are more important than patients’ lives"], "answer": 0, "explanation": "The doctors acknowledge hope but emphasize risks, uncertainty, and quality of life. The passage is balancing emotion with informed awareness.", "skill": "Evidence Function", "trap": "Option B is unsupported and overly negative."}, {"passage": "B3", "q": "Which option best describes the committee’s decision?", "options": ["It allowed possible access while adding safeguards for informed consent.", "It permanently ended the research program because all evidence was false.", "It approved the treatment for every patient with a serious illness.", "It refused to consider families’ concerns about hope."], "answer": 0, "explanation": "The committee did not terminate the program; it added clearer consent forms and counseling so patients understood the limited evidence.", "skill": "Inference / Careful Wording", "trap": "Option B is the opposite and too extreme."}, {"passage": "B4", "q": "What does intercepted most nearly mean in paragraph 1?", "options": ["stopped or taken before reaching the intended destination", "written after the main message had already ended", "restored to youthful strength or appearance", "made impossible to recognize"], "answer": 0, "explanation": "inter- means between and cept means take/hold. Intercepted messages were taken before reaching their destination.", "skill": "Word-Part Reasoning", "trap": "Option B is postscript."}, {"passage": "B4", "q": "What does intact mean in paragraph 2?", "options": ["whole, with nothing missing", "ending in death", "aware of hidden information", "moving around a law"], "answer": 0, "explanation": "in- can mean not, and tact means touch. Intact means not damaged or untouched: whole, with nothing missing.", "skill": "Vocabulary in Context", "trap": "Option C is cognizant."}, {"passage": "B4", "q": "What is the function of the intercepted letters in the passage?", "options": ["They revise the older view by showing that the general’s decision had strategic reasoning.", "They prove that the general made no mistakes during the war.", "They show that historians should rely only on letters and ignore maps.", "They confirm that the general acted only because of a rumor."], "answer": 0, "explanation": "The letters challenge the older view that the general acted merely recklessly. They show strategic reasoning, while the passage still admits the decision had costs.", "skill": "Evidence Function / Old View vs New Evidence", "trap": "Option B is too extreme; the passage says the general was not flawless."}]}];
+let currentSetId = null;
+let currentIndex = 0;
+let state = JSON.parse(localStorage.getItem('tinaMapL9_12_state') || '{}');
+
+function saveState() { localStorage.setItem('tinaMapL9_12_state', JSON.stringify(state)); }
+function getSet(id) { return DATA.find(s => s.id === id); }
+function ensureSetState(id) {
+  if (!state[id]) state[id] = { answers: Array(getSet(id).questions.length).fill(null) };
+}
+function setActive(btnId) {
+  ['homeBtn','setABtn','setBBtn'].forEach(id => document.getElementById(id).classList.remove('active'));
+  if (btnId) document.getElementById(btnId).classList.add('active');
+}
+function showHome() {
+  document.getElementById('home').classList.remove('hidden');
+  document.getElementById('practice').classList.add('hidden');
+  document.getElementById('results').style.display='none';
+  setActive('homeBtn');
+}
+function startSet(id) {
+  currentSetId = id; currentIndex = 0; ensureSetState(id);
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('results').style.display='none';
+  document.getElementById('practice').classList.remove('hidden');
+  setActive(id === 'setA' ? 'setABtn' : 'setBBtn');
+  renderQuestion();
+}
+function renderQuestion() {
+  const set = getSet(currentSetId); const q = set.questions[currentIndex]; const p = set.passages.find(x => x.id === q.passage);
+  document.getElementById('setSubtitle').textContent = set.subtitle;
+  document.getElementById('passageTitle').textContent = p.title;
+  document.getElementById('passageText').innerHTML = p.text;
+  document.getElementById('qCounter').textContent = `${set.title} · Question ${currentIndex+1} of ${set.questions.length}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('progressFill').style.width = `${((currentIndex+1)/set.questions.length)*100}%`;
+  updateScorePill();
+  const optBox = document.getElementById('options'); optBox.innerHTML = '';
+  const selected = state[currentSetId].answers[currentIndex];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${String.fromCharCode(65+i)}.</span><span>${opt}</span>`;
+    btn.onclick = () => chooseAnswer(i);
+    if (selected !== null) {
+      btn.classList.add('disabled'); btn.disabled = true;
+      if (i === q.answer) btn.classList.add('correct');
+      if (i === selected && selected !== q.answer) btn.classList.add('wrong');
+    }
+    optBox.appendChild(btn);
+  });
+  renderFeedback();
+}
+function chooseAnswer(i) {
+  state[currentSetId].answers[currentIndex] = i; saveState(); renderQuestion();
+}
+function renderFeedback() {
+  const fb = document.getElementById('feedback');
+  const set = getSet(currentSetId); const q = set.questions[currentIndex]; const selected = state[currentSetId].answers[currentIndex];
+  if (selected === null) { fb.style.display='none'; fb.className='feedback'; fb.innerHTML=''; return; }
+  const correct = selected === q.answer;
+  fb.className = 'feedback ' + (correct ? 'correct' : 'wrong');
+  fb.style.display='block';
+  fb.innerHTML = `<h3>${correct ? '✅ Correct' : '❌ Not quite'}</h3>
+  <div class="explainGrid">
+    <div><span class="label">Correct Answer:</span> ${String.fromCharCode(65+q.answer)}. ${q.options[q.answer]}</div>
+    <div><span class="label">Skill:</span> ${q.skill}</div>
+    <div><span class="label">Explanation:</span> ${q.explanation}</div>
+    <div><span class="label">Trap Alert:</span> ${q.trap}</div>
+  </div>`;
+}
+function updateScorePill() {
+  const set = getSet(currentSetId); const answers = state[currentSetId]?.answers || [];
+  const answered = answers.filter(x => x !== null).length;
+  const correct = answers.reduce((acc, x, idx) => acc + (x === set.questions[idx].answer ? 1 : 0), 0);
+  document.getElementById('scorePill').textContent = `Score: ${correct}/${answered}`;
+}
+function nextQuestion() {
+  const set = getSet(currentSetId); if (currentIndex < set.questions.length - 1) { currentIndex++; renderQuestion(); } else { showResults(); }
+}
+function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+function resetCurrentSet() {
+  if (!currentSetId) return; if (!confirm('Reset all answers for this set?')) return;
+  state[currentSetId] = { answers: Array(getSet(currentSetId).questions.length).fill(null) }; saveState(); currentIndex = 0; renderQuestion();
+}
+function showResults() {
+  document.getElementById('home').classList.add('hidden'); document.getElementById('practice').classList.add('hidden'); document.getElementById('results').style.display='block'; setActive(null);
+  let summary = ''; let rows = '<tr><th>Set</th><th>Q</th><th>Status</th><th>Skill</th><th>Correct Answer</th></tr>';
+  DATA.forEach(set => {
+    ensureSetState(set.id); const answers = state[set.id].answers;
+    const answered = answers.filter(x=>x!==null).length;
+    const correct = answers.reduce((a,x,i)=>a+(x===set.questions[i].answer?1:0),0);
+    summary += `<p><strong>${set.title}:</strong> ${correct}/${answered} answered correctly. Total questions: ${set.questions.length}.</p>`;
+    set.questions.forEach((q,i)=>{
+      const ans = answers[i]; const status = ans === null ? 'Not answered' : (ans === q.answer ? 'Correct' : 'Incorrect');
+      rows += `<tr><td>${set.id.toUpperCase()}</td><td>${i+1}</td><td>${status}</td><td>${q.skill}</td><td>${String.fromCharCode(65+q.answer)}. ${q.options[q.answer]}</td></tr>`;
+    });
+  });
+  document.getElementById('resultSummary').innerHTML = summary;
+  document.getElementById('resultTable').innerHTML = rows;
+}
+showHome();
+</script>
+</body>
+</html>
